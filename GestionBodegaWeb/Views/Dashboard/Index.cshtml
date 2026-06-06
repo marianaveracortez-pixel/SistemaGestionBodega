@@ -1,0 +1,248 @@
+﻿<div class="container py-4">
+
+    <h2 class="fw-bold mb-2 text-white">
+        Dashboard
+    </h2>
+
+    <p class="text-white mb-5">
+        Resumen general del sistema de inventario
+    </p>
+
+    <div class="row g-4">
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        🔧 Herramientas
+                    </h6>
+
+                    <h2 class="fw-bold text-primary">
+
+                        @ViewBag.TotalHerramientas
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        📦 Materiales
+                    </h6>
+
+                    <h2 class="fw-bold text-success">
+
+                        @ViewBag.TotalMateriales
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        ⚠ Herramientas Stock Bajo
+                    </h6>
+
+                    <h2 class="fw-bold text-danger">
+
+                        @ViewBag.StockBajoHerramientas
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        ⚠ Materiales Stock Bajo
+                    </h6>
+
+                    <h2 class="fw-bold text-warning">
+
+                        @ViewBag.StockBajoMateriales
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        📋 Préstamos Activos
+                    </h6>
+
+                    <h2 class="fw-bold text-info">
+
+                        @ViewBag.PrestamosActivos
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card shadow-sm border-0 mt-5">
+
+        <div class="card-body">
+
+            <h5 class="mb-4">
+
+                📊 Resumen Inventario
+
+            </h5>
+
+            <canvas id="graficoInventario"
+                    height="100">
+            </canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    const ctx = document.getElementById('graficoInventario');
+
+    new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: [
+            'Herramientas',
+            'Materiales',
+            'Préstamos'
+    ],
+
+    datasets: [{
+
+          label: 'Cantidad Registrada',
+
+          data: [
+              @ViewBag.TotalHerramientas,
+              @ViewBag.TotalMateriales,
+              @ViewBag.PrestamosActivos
+          ],
+
+          backgroundColor: [
+              'rgba(54, 162, 235, 0.7)',
+              'rgba(75, 192, 192, 0.7)',
+              'rgba(255, 159, 64, 0.7)'
+          ],
+
+          borderColor: [
+              'rgb(54, 162, 235)',
+              'rgb(75, 192, 192)',
+              'rgb(255, 159, 64)'
+          ],
+
+          borderWidth: 2,
+
+          borderRadius: 10
+
+    }]
+  },
+
+    options: {
+
+            responsive: true,
+
+            plugins: {
+                
+                legend: {
+
+                    labels: {
+
+                        color: 'black',
+
+                        font: {
+
+                            size: 14
+                        }
+                    }
+                }
+            },
+
+            scales: {
+
+                 y: {
+
+                     beginAtZero: true,
+
+                     ticks: {
+
+                         color: 'black'
+                     }
+
+                   },
+
+                   x: {
+
+                       ticks: {
+
+                           color: 'black'
+                       }
+                   }
+                },
+
+                animation: {
+
+                    duration: 2000
+                }
+              }
+          });
+
+</script>

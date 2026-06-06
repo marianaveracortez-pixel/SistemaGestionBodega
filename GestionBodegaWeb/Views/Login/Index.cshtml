@@ -1,0 +1,65 @@
+﻿<div class="container d-flex justify-content-center align-items-center"
+    style="min-height: calc(100vh - 180px);">
+
+    <div class="row w-100 justify-content-center">
+
+        <div class="col-md-4">
+
+            <div class="card shadow">
+
+                <div class="card-body">
+
+                    <h2 class="text-center mb-4">
+                        Sistema Bodega
+                    </h2>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+
+                            @ViewBag.Error
+
+                        </div>
+                    }
+
+                    <form asp-controller="Login"
+                          asp-action="Ingresar"
+                          method="post">
+
+                        <div class="mb-3">
+
+                            <label>Usuario</label>
+
+                            <input type="text"
+                                   name="usuario"
+                                   class="form-control" />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Contraseña</label>
+
+                            <input type="password"
+                                   name="password"
+                                   class="form-control" />
+
+                        </div>
+
+                        <button class="btn btn-primary w-100">
+
+                            Ingresar
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

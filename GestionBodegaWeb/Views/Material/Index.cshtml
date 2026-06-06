@@ -1,0 +1,294 @@
+﻿@model GestionBodegaWeb.ViewModels.MaterialViewModel
+
+<div>
+    <h2 style="color:white; text-shadow: 2px 2px 10px black;">
+        <i class="bi bi-bricks me-2"></i>Materiales
+    </h2>
+
+    <p class="text-white mb-4" style="text-shadow: 2px 2px 6px black;">
+        <i class="bi bi-box-seam me-2"></i>Gestión y control de materiales de construcción
+    </p>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Ok"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <form method="get">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text"
+                           name="buscar"
+                           value="@ViewBag.Buscar"
+                           class="form-control"
+                           placeholder="Buscar material" />
+                    <button type="submit" class="btn btn-primary">Buscar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end mb-4">
+        <button class="btn btn-success btn-sm d-inline-flex align-items-center gap-2"
+                data-bs-toggle="modal"
+                data-bs-target="#modalMaterial">
+            <i class="bi bi-plus-circle"></i>
+            Nuevo Material
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered shadow-sm align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th><i class="bi bi-hash me-1"></i>ID</th>
+                    <th><i class="bi bi-box me-1"></i>Nombre</th>
+                    <th><i class="bi bi-bar-chart me-1"></i>Stock</th>
+                    <th><i class="bi bi-tags me-1"></i>Categoría</th>
+                    <th><i class="bi bi-truck me-1"></i>Proveedor</th>
+                    <th><i class="bi bi-check-circle me-1"></i>Estado</th>
+                    <th><i class="bi bi-gear me-1"></i>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Materiales.Any())
+                {
+                    @foreach (var item in Model.Materiales)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Nombre</td>
+                            <td>
+                                @if (item.Stock < 10)
+                                {
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>
+                                        @item.Stock.ToString("0.##") - Stock Bajo
+                                    </span>
+                                }
+                                else if (item.Stock <= 20)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-exclamation-circle me-1"></i>
+                                        @item.Stock.ToString("0.##") - Stock Medio
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        @item.Stock.ToString("0.##") - Stock Alto
+                                    </span>
+                                }
+                            </td>
+                            <td>@item.Categoria</td>
+                            <td>@item.Proveedor?.Empresa</td>
+                            <td>
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check2-circle me-1"></i>
+                                    @item.Estado
+                                </span>
+                            </td>
+                            <td class="d-flex gap-2">
+                                <button class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editarModal_@item.Id">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Editar
+                                </button>
+
+                                <form asp-action="Eliminar" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1"
+                                            onclick="return confirm('¿Seguro que deseas eliminar este material?');">
+                                        <i class="bi bi-trash"></i>
+                                        Eliminar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            No se encontraron materiales registrados.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@foreach (var item in Model.Materiales)
+{
+    <div class="modal fade" id="editarModal_@item.Id" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil-square me-2"></i>Editar Material
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form asp-action="Editar" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="modal-body">
+                        <input type="hidden" name="Id" value="@item.Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-box me-1"></i>Nombre</label>
+                            <input type="text" name="Nombre" value="@item.Nombre" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-bar-chart me-1"></i>Stock</label>
+                            <input type="number" name="Stock" value="@item.Stock.ToString("0.##")" class="form-control" step="0.1" min="0" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-tags me-1"></i>Categoría</label>
+                            <input type="text" name="Categoria" value="@item.Categoria" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-check-circle me-1"></i>Estado</label>
+                            <input type="text" name="Estado" value="@item.Estado" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><i class="bi bi-truck me-1"></i>Proveedor</label>
+                            <select name="ProveedorId" class="form-select" required>
+                                <option value="0">Seleccione proveedor</option>
+                                @foreach (var proveedor in Model.Proveedores)
+                                {
+                                    if (proveedor.Value == item.ProveedorId.ToString())
+                                    {
+                                        <option value="@proveedor.Value" selected>@proveedor.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@proveedor.Value">@proveedor.Text</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-secondary d-inline-flex align-items-center gap-1"
+                                data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i>
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-warning d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-save"></i>
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="modal fade" id="modalMaterial" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-plus-circle me-2"></i>Nuevo Material
+                </h5>
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <form asp-action="Crear" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Material.Nombre" class="form-label"></label>
+                        <input asp-for="Material.Nombre" class="form-control" />
+                        <span asp-validation-for="Material.Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Material.Stock" class="form-label"></label>
+                        <input asp-for="Material.Stock" class="form-control" type="number" step="0.1" min="0" />
+                        <span asp-validation-for="Material.Stock" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Material.Categoria" class="form-label"></label>
+                        <input asp-for="Material.Categoria" class="form-control" />
+                        <span asp-validation-for="Material.Categoria" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Material.ProveedorId" class="form-label"></label>
+                        <select asp-for="Material.ProveedorId"
+                                asp-items="Model.Proveedores"
+                                class="form-select">
+                            <option value="0">Seleccione proveedor</option>
+                        </select>
+                        <span asp-validation-for="Material.ProveedorId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Material.Estado" class="form-label"></label>
+                        <input asp-for="Material.Estado" class="form-control" />
+                        <span asp-validation-for="Material.Estado" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary d-inline-flex align-items-center gap-1"
+                            data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i>
+                        Cerrar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-save"></i>
+                        Guardar Material
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

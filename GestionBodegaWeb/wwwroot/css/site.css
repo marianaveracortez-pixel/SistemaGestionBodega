@@ -1,0 +1,25 @@
+html,
+body {
+    margin: 0;
+    height: 100%;
+}
+
+body {
+    display: flex;
+
+    flex-direction: column;
+
+    background-image: url("/img/fondo-bodega.png");
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-attachment: fixed;
+
+    background-repeat: no-repeat;
+}
+
+main {
+    flex: 1;
+}

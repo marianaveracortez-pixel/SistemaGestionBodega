@@ -1,0 +1,346 @@
+﻿@model GestionBodegaWeb.ViewModels.PrestamoViewModel
+
+@if (TempData["Ok"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Ok"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div>
+    <h2 style="color:white; text-shadow: 2px 2px 10px black;">
+        <i class="bi bi-clipboard-check me-2"></i>Préstamos
+    </h2>
+
+    <p class="text-white mb-4" style="text-shadow: 2px 2px 6px black;">
+        <i class="bi bi-arrow-left-right me-2"></i>Gestión de préstamos de herramientas
+    </p>
+
+    <div class="d-flex justify-content-end mb-4">
+        <button class="btn btn-success btn-sm d-inline-flex align-items-center gap-2"
+                data-bs-toggle="modal"
+                data-bs-target="#modalPrestamo">
+            <i class="bi bi-plus-circle"></i>
+            Nuevo Préstamo
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered shadow-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th><i class="bi bi-hash me-1"></i>ID</th>
+                    <th><i class="bi bi-person me-1"></i>Solicitante</th>
+                    <th><i class="bi bi-tools me-1"></i>Herramienta</th>
+                    <th><i class="bi bi-building me-1"></i>Proveedor</th>
+                    <th><i class="bi bi-calendar-date me-1"></i>Fecha Préstamo</th>
+                    <th><i class="bi bi-calendar-check me-1"></i>Fecha Devolución</th>
+                    <th><i class="bi bi-check-circle me-1"></i>Estado</th>
+                    <th><i class="bi bi-gear me-1"></i>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Prestamos != null && Model.Prestamos.Any())
+                {
+                    @foreach (var item in Model.Prestamos)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.NombreSolicitante</td>
+                            <td>@item.Herramienta?.Nombre</td>
+                            <td>@item.Herramienta?.Proveedor?.Empresa</td>
+                            <td>@item.FechaPrestamo.ToString("dd-MM-yyyy")</td>
+                            <td>@item.FechaDevolucion.ToString("dd-MM-yyyy")</td>
+                            <td>
+                                @if (item.Estado == "Devuelto")
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check2-circle me-1"></i>@item.Estado
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">
+                                        <i class="bi bi-clock-history me-1"></i>@item.Estado
+                                    </span>
+                                }
+                            </td>
+                            <td class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#editarModal_@item.Id">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Editar
+                                </button>
+
+                                @if (item.Estado != "Devuelto")
+                                {
+                                    <form asp-action="MarcarDevuelto" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-info btn-sm d-inline-flex align-items-center gap-1">
+                                            <i class="bi bi-arrow-return-left"></i>
+                                            Devolver
+                                        </button>
+                                    </form>
+                                }
+
+                                <a class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1"
+                                   asp-action="Eliminar"
+                                   asp-route-id="@item.Id"
+                                   onclick="return confirm('¿Seguro que deseas eliminar este préstamo?');">
+                                    <i class="bi bi-trash"></i>
+                                    Eliminar
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            No hay préstamos registrados.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODALES EDITAR -->
+@foreach (var item in Model.Prestamos)
+{
+    <div class="modal fade" id="editarModal_@item.Id" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil-square me-2"></i>Editar Préstamo
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form asp-action="Editar" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="modal-body">
+                        <input type="hidden" name="Id" value="@item.Id" />
+                        <input type="hidden" name="HerramientaId" value="@item.HerramientaId" />
+                        <input type="hidden" name="Estado" value="@item.Estado" />
+
+                        <div class="mb-3">
+                            <label><i class="bi bi-person me-1"></i>Solicitante</label>
+                            <input type="text"
+                                   name="NombreSolicitante"
+                                   value="@item.NombreSolicitante"
+                                   class="form-control"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label><i class="bi bi-tools me-1"></i>Herramienta</label>
+                            <input type="text"
+                                   value="@item.Herramienta?.Nombre"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label><i class="bi bi-calendar-date me-1"></i>Fecha Préstamo</label>
+                            <input type="date"
+                                   name="FechaPrestamo"
+                                   value="@item.FechaPrestamo.ToString("yyyy-MM-dd")"
+                                   class="form-control"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label><i class="bi bi-calendar-check me-1"></i>Fecha Devolución</label>
+                            <input type="date"
+                                   name="FechaDevolucion"
+                                   value="@item.FechaDevolucion.ToString("yyyy-MM-dd")"
+                                   class="form-control"
+                                   required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label><i class="bi bi-check-circle me-1"></i>Estado</label>
+                            <input type="text"
+                                   value="@item.Estado"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-secondary d-inline-flex align-items-center gap-1"
+                                data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i>
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-warning d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-save"></i>
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- MODAL NUEVO PRÉSTAMO -->
+<div class="modal fade" id="modalPrestamo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-plus-circle me-2"></i>Nuevo Préstamo
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <form asp-action="Crear" method="post" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label asp-for="NuevoPrestamo.NombreSolicitante">
+                            <i class="bi bi-person me-1"></i>Nombre Solicitante
+                        </label>
+                        <input asp-for="NuevoPrestamo.NombreSolicitante" class="form-control" />
+                        <span asp-validation-for="NuevoPrestamo.NombreSolicitante" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NuevoPrestamo.ProveedorId">
+                            <i class="bi bi-building me-1"></i>Proveedor
+                        </label>
+                        <select asp-for="NuevoPrestamo.ProveedorId"
+                                asp-items="Model.Proveedores"
+                                id="ProveedorId"
+                                class="form-select">
+                            <option value="">Seleccione proveedor</option>
+                        </select>
+                        <span asp-validation-for="NuevoPrestamo.ProveedorId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NuevoPrestamo.HerramientaId">
+                            <i class="bi bi-tools me-1"></i>Herramienta
+                        </label>
+                        <select asp-for="NuevoPrestamo.HerramientaId"
+                                id="HerramientaId"
+                                class="form-select">
+                            <option value="">Seleccione primero un proveedor</option>
+                        </select>
+                        <span asp-validation-for="NuevoPrestamo.HerramientaId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NuevoPrestamo.FechaPrestamo">
+                            <i class="bi bi-calendar-date me-1"></i>Fecha Préstamo
+                        </label>
+                        <input asp-for="NuevoPrestamo.FechaPrestamo" type="date" class="form-control" />
+                        <span asp-validation-for="NuevoPrestamo.FechaPrestamo" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NuevoPrestamo.FechaDevolucion">
+                            <i class="bi bi-calendar-check me-1"></i>Fecha Devolución
+                        </label>
+                        <input asp-for="NuevoPrestamo.FechaDevolucion" type="date" class="form-control" />
+                        <span asp-validation-for="NuevoPrestamo.FechaDevolucion" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NuevoPrestamo.Estado">
+                            <i class="bi bi-check-circle me-1"></i>Estado
+                        </label>
+                        <input asp-for="NuevoPrestamo.Estado" class="form-control" readonly />
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary d-inline-flex align-items-center gap-1"
+                            data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i>
+                        Cerrar
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-success d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-save"></i>
+                        Guardar Préstamo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+            $('#ProveedorId').change(function () {
+                var proveedorId = $(this).val();
+                var herramientaSelect = $('#HerramientaId');
+
+                herramientaSelect.empty();
+
+                if (!proveedorId) {
+                    herramientaSelect.append('<option value="">Seleccione primero un proveedor</option>');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/Prestamos/ObtenerHerramientasPorProveedor',
+                    type: 'GET',
+                    data: { proveedorId: proveedorId },
+                    success: function (data) {
+                        herramientaSelect.append('<option value="">Seleccione herramienta</option>');
+
+                        $.each(data, function (i, herramienta) {
+                            herramientaSelect.append(
+                                '<option value="' + herramienta.id + '">' + herramienta.nombre + '</option>'
+                            );
+                        });
+                    },
+                    error: function () {
+                        herramientaSelect.append('<option value="">Error al cargar herramientas</option>');
+                    }
+                });
+            });
+
+            const abrirCrear = '@(ViewBag.AbrirModalCrear ?? false)'.toLowerCase();
+
+            if (abrirCrear === 'true') {
+                const modalCrear = new bootstrap.Modal(document.getElementById('modalPrestamo'));
+                modalCrear.show();
+            }
+        });
+    </script>
+}
